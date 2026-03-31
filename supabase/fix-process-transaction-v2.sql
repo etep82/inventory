@@ -1,10 +1,10 @@
--- Fix process_transaction RPC Function
+-- Fix process_transaction RPC Function (v2 - fixes ambiguous column reference)
 -- Run this in Supabase SQL Editor
 
--- Drop existing function (handles any signature mismatch)
+-- Drop existing function
 DROP FUNCTION IF EXISTS process_transaction(UUID, UUID, TEXT, INTEGER);
 
--- Recreate with correct signature and permissions
+-- Recreate with unambiguous column names in RETURNS TABLE
 CREATE OR REPLACE FUNCTION process_transaction(
   p_product_id UUID,
   p_user_id UUID,
@@ -12,13 +12,13 @@ CREATE OR REPLACE FUNCTION process_transaction(
   p_quantity INTEGER
 )
 RETURNS TABLE(
-  id UUID,
-  product_id UUID,
-  user_id UUID,
-  type TEXT,
-  quantity INTEGER,
-  balance_after INTEGER,
-  created_at TIMESTAMPTZ
+  out_id UUID,
+  out_product_id UUID,
+  out_user_id UUID,
+  out_type TEXT,
+  out_quantity INTEGER,
+  out_balance_after INTEGER,
+  out_created_at TIMESTAMPTZ
 ) AS $$
 DECLARE
   v_current_qty INTEGER;
@@ -53,7 +53,14 @@ BEGIN
   RETURN QUERY
   INSERT INTO transactions (product_id, user_id, type, quantity, balance_after)
   VALUES (p_product_id, p_user_id, p_type, p_quantity, v_new_qty)
-  RETURNING transactions.id, transactions.product_id, transactions.user_id, transactions.type, transactions.quantity, transactions.balance_after, transactions.created_at;
+  RETURNING 
+    transactions.id,
+    transactions.product_id,
+    transactions.user_id,
+    transactions.type,
+    transactions.quantity,
+    transactions.balance_after,
+    transactions.created_at;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 

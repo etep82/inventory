@@ -131,13 +131,13 @@ export interface Database {
           p_quantity: number
         }
         Returns: {
-          id: string
-          product_id: string
-          user_id: string
-          type: string
-          quantity: number
-          balance_after: number
-          created_at: string
+          out_id: string
+          out_product_id: string
+          out_user_id: string
+          out_type: string
+          out_quantity: number
+          out_balance_after: number
+          out_created_at: string
         }[]
       }
     }

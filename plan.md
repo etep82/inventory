@@ -79,3 +79,18 @@
 ## Remaining Enhancements
 - [ ] CSV export for restock list (Phase 5)
 - [ ] Transaction filters by date range, product, type (Phase 7)
+
+## Bug Fixes Applied (Post-Phase 9)
+
+### 2026-04-01: Fixed process_transaction RPC Ambiguous Column Error
+**Issue:** RPC returned 400 error with message `"column reference 'id' is ambiguous"` - PostgreSQL couldn't distinguish between `RETURNS TABLE(id uuid, ...)` output columns and `transactions.id` in the RETURNING clause.
+
+**Fix:** 
+- Created `supabase/fix-process-transaction-v2.sql` with renamed output columns (`out_id`, `out_product_id`, etc.)
+- Updated `src/types/database.ts` to match new return type signatures
+- Transaction flow now works correctly in Scan page
+
+**Files Modified:**
+- `supabase/fix-process-transaction-v2.sql` (new)
+- `src/types/database.ts` (updated return types)
+- `src/components/scan/TransactionDialog.tsx` (removed debug logs)
